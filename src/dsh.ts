@@ -58,12 +58,13 @@ export async function ensureRuntime(
     redirect: "follow"
   })
   if (!response.ok || !response.body) throw new Error(`Runtime download HTTP ${response.status}`)
+  const body: ReadableStream<Uint8Array> = response.body
   const total = Number(response.headers.get("content-length")) || 0,
     hash = createHash("sha256")
   const writer = Bun.file(archive).writer()
   let received = 0
   try {
-    for await (const chunk of response.body) {
+    for await (const chunk of body) {
       hash.update(chunk)
       await writer.write(chunk)
       received += chunk.byteLength

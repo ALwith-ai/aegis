@@ -46,7 +46,8 @@ export async function update(
   if (!file.ok) throw new Error(`Release download HTTP ${file.status}`)
   if (!file.body) throw new Error("Empty release download")
   const total = Number(file.headers.get("content-length")) || 0
-  const reader = file.body.getReader(),
+  const body: ReadableStream<Uint8Array> = file.body
+  const reader = body.getReader(),
     chunks: Uint8Array[] = []
   let received = 0
   while (true) {

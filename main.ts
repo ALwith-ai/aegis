@@ -57,6 +57,17 @@ const extra = {
     resetPrompt: "Pulihkan prompt bawaan"
   }
 }
+/** The parsed command line: only the options the action reads. */
+type Options = {
+  lang?: string
+  editPrompt?: boolean
+  resetPrompt?: boolean
+  checkConfig?: boolean
+  autoUpdate?: boolean
+  update?: boolean
+  config?: boolean
+  output: string
+}
 const app = new Command()
   .name("aegis")
   .description("Terminal security guardian · 终端安全自查 · Pemeriksaan keamanan terminal")
@@ -70,7 +81,7 @@ const app = new Command()
   .option("--config", "Show configuration path")
   .option("--output <directory>", "Report directory", "./aegis-reports")
   .addHelpText("before", () => banner(pkg.version))
-  .action(async (options) => {
+  .action(async (options: Options) => {
     if (options.config) {
       console.log(configPath)
       return
@@ -81,8 +92,9 @@ const app = new Command()
       return
     }
     const config = await readConfig()
-    const lang: Language = options.lang || config.language || language()
-    if (!["zh", "en", "id"].includes(lang)) throw new Error("--lang: zh | en | id")
+    const requested = options.lang || config.language || language()
+    if (!["zh", "en", "id"].includes(requested)) throw new Error("--lang: zh | en | id")
+    const lang = requested as Language
     const t = text(lang),
       m = extra[lang]
     if (isCompiled() && config.autoUpdate && options.autoUpdate !== false && !options.update) {

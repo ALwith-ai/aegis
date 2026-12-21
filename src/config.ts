@@ -21,12 +21,16 @@ export function httpsUrl(value: string) {
 }
 export async function readConfig(path = configPath): Promise<Config> {
   const file = Bun.file(path)
-  const raw = (await file.exists()) ? await file.json() : {}
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Invalid configuration")
+  const parsed: unknown = (await file.exists()) ? await file.json() : {}
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid configuration")
+  const raw = parsed as Record<string, unknown>
   for (const key of ["baseUrl", "model", "gatewayUrl", "promptFile", "updateUrl"]) {
-    if (raw[key] !== undefined && (typeof raw[key] !== "string" || !raw[key].trim())) throw new Error(`Invalid ${key}`)
+    const value = raw[key]
+    if (value !== undefined && (typeof value !== "string" || !value.trim())) throw new Error(`Invalid ${key}`)
   }
-  if (raw.language !== undefined && !["zh", "en", "id"].includes(raw.language)) throw new Error("Invalid language")
+  const { language } = raw
+  if (language !== undefined && !(typeof language === "string" && ["zh", "en", "id"].includes(language)))
+    throw new Error("Invalid language")
   const config: Config = {
     baseUrl: "https://api.deepseek.com/anthropic",
     model: "deepseek-flash",
@@ -45,8 +49,9 @@ export async function readConfig(path = configPath): Promise<Config> {
 /** Remembers the language chosen in the menu, merging into the existing configuration file. */
 export async function writeLanguage(lang: Language, path = configPath) {
   const file = Bun.file(path)
-  const raw = (await file.exists()) ? await file.json() : {}
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Invalid configuration")
+  const parsed: unknown = (await file.exists()) ? await file.json() : {}
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid configuration")
+  const raw = parsed as Record<string, unknown>
   if (raw.language === lang) return
   await mkdir(dirname(path), { recursive: true, mode: 0o700 })
   await writeFile(path, JSON.stringify({ ...raw, language: lang }, null, 2) + "\n", { mode: 0o600 })
