@@ -65,7 +65,7 @@ export async function ensureRuntime(
   try {
     for await (const chunk of response.body) {
       hash.update(chunk)
-      writer.write(chunk)
+      await writer.write(chunk)
       received += chunk.byteLength
       onProgress?.(received, total)
     }
