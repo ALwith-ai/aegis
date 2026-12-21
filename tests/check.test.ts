@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test"
+
 import { checks, collect } from "../src/checks"
-import { language } from "../src/i18n"
 import { httpsUrl } from "../src/config"
+import { language } from "../src/i18n"
 test("three languages", () => {
   expect(language("zh_CN")).toBe("zh")
   expect(language("id-ID")).toBe("id")
@@ -13,7 +14,9 @@ test("explicit platform probes", () => {
   expect(() => checks("linux")).toThrow()
 })
 test("failed probes are unknown", async () => {
-  expect(await collect([{ id: "missing", command: ["/nonexistent/yup-test"] }])).toEqual([{ id: "missing", status: "unknown", output: "" }])
+  expect(await collect([{ id: "missing", command: ["/nonexistent/yup-test"] }])).toEqual([
+    { id: "missing", status: "unknown", output: "" }
+  ])
 })
 test("secure endpoints", () => {
   expect(() => httpsUrl("http://example.com")).toThrow()

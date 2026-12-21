@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
-import { configPath, type Config } from "./config"
+
+import { type Config, configPath } from "./config"
 // The official investigation prompt. Written to the prompt file on first use; the file is what every agent run sends.
 export const prompt = `终端安全自查任务（只读）
 
@@ -325,11 +326,16 @@ spctl --assess --type execute -vv <app>
 (21) 最终输出是否以 <!DOCTYPE html> 开头、以 </html> 结尾，且前后没有其他文字？`
 
 /** The editable prompt file: config.promptFile, else prompt.txt beside config.json. */
-export const promptPath = (config?: Pick<Config, "promptFile">) => config?.promptFile || join(dirname(configPath), "prompt.txt")
+export const promptPath = (config?: Pick<Config, "promptFile">) =>
+  config?.promptFile || join(dirname(configPath), "prompt.txt")
 /** Reads the prompt file, creating it from the built-in text when missing. An empty file is an error, not a silent fallback. */
 export async function loadPrompt(config?: Pick<Config, "promptFile">): Promise<string> {
-  const path = promptPath(config), file = Bun.file(path)
-  if (!await file.exists()) { await resetPrompt(config); return prompt }
+  const path = promptPath(config),
+    file = Bun.file(path)
+  if (!(await file.exists())) {
+    await resetPrompt(config)
+    return prompt
+  }
   const text = await file.text()
   if (!text.trim()) throw new Error(`Prompt file is empty: ${path}`)
   return text
@@ -345,8 +351,12 @@ export async function editPrompt(config?: Pick<Config, "promptFile">) {
   const path = promptPath(config)
   await loadPrompt(config)
   const editor = process.env.VISUAL || process.env.EDITOR
-  const argv = editor ? [...editor.split(/\s+/).filter(Boolean), path] : process.platform === "win32" ? ["notepad", path] : ["open", "-t", "-W", path]
+  const argv = editor
+    ? [...editor.split(/\s+/).filter(Boolean), path]
+    : process.platform === "win32"
+      ? ["notepad", path]
+      : ["open", "-t", "-W", path]
   const proc = Bun.spawn(argv, { stdin: "inherit", stdout: "inherit", stderr: "inherit" })
-  if (await proc.exited !== 0) throw new Error(`Editor exited with ${proc.exitCode}`)
+  if ((await proc.exited) !== 0) throw new Error(`Editor exited with ${proc.exitCode}`)
   return path
 }

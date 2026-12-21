@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 
-export const credentialPath = () => process.env.AEGIS_CREDENTIALS || join(homedir(), ".config", "aegis", "credentials.json")
+export const credentialPath = () =>
+  process.env.AEGIS_CREDENTIALS || join(homedir(), ".config", "aegis", "credentials.json")
 export function readCredential(path = credentialPath()): string {
   try {
     const value = JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""))

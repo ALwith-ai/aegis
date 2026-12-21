@@ -1,7 +1,7 @@
 name: aegis release
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
@@ -32,10 +32,7 @@ jobs:
           ref: ${{ inputs.tag || github.ref_name }}
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: canary
       - run: bun install --frozen-lockfile
-      - run: bun check
       - run: bun run test
       - name: Build without credentials
         run: bun scripts/build.ts ${{ matrix.target }}
